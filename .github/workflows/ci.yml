@@ -29,3 +29,10 @@ jobs:
       - run: npm run lint:types
       - run: npm run test
       - run: npm run build
+      - name: Test the packed router in a Babel runtime 8 consumer
+        run: |
+          consumer=$(mktemp -d)
+          tarball=$(npm pack --silent --pack-destination "$consumer")
+          npm install --prefix "$consumer" --strict-peer-deps "$consumer/$tarball" @babel/runtime@8
+          cp tests/runtime-consumer.test.cjs "$consumer/"
+          node --test "$consumer/runtime-consumer.test.cjs"
