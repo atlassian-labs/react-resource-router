@@ -64,7 +64,7 @@
     "test:watch": "jest --watch"
   },
   "dependencies": {
-    "@babel/runtime": "^7",
+    "@babel/runtime": "^7.24.0",
     "lodash.debounce": "^4.0.8",
     "lodash.noop": "^3.0.1",
     "path-to-regexp": "^6.3.0",
