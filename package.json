@@ -64,6 +64,7 @@
     "test:watch": "jest --watch"
   },
   "dependencies": {
+    "@babel/runtime": "^7.24.0",
     "lodash.debounce": "^4.0.8",
     "lodash.noop": "^3.0.1",
     "path-to-regexp": "^6.3.0",
@@ -83,7 +84,6 @@
     "@babel/preset-env": "^7.24.0",
     "@babel/preset-react": "^7.23.3",
     "@babel/preset-typescript": "^7.23.3",
-    "@babel/runtime": "^7.24.0",
     "@changesets/cli": "^2.27.1",
     "@codeshift/cli": "^0.22.0",
     "@codeshift/test-utils": "^0.3.2",
@@ -131,7 +131,6 @@
     "webpack-dev-server": "^5.0.2"
   },
   "peerDependencies": {
-    "@babel/runtime": "^7",
     "@types/react": "^16.9.35 || ^18.2.64",
     "@types/react-dom": "^16.9.8 || ^18.2.21",
     "history": "^4 || ^5",
