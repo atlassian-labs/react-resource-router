@@ -1,5 +1,11 @@
 # react-resource-router
 
+## 0.30.1
+
+### Patch Changes
+
+- 04b2360: Install Babel runtime 7 as a dependency so applications can use Babel runtime 8 alongside the router.
+
 ## 0.30.0
 
 ### Minor Changes
