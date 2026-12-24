@@ -1,9 +1,11 @@
 import { createMemoryHistory } from 'history';
-import React, { useMemo } from 'react';
+import React, { createContext, useMemo } from 'react';
 
 import { RouterContainer } from '../router-store';
 
 import { RouterProps, MemoryRouterProps } from './types';
+
+export const RouterPresenceContext = createContext(false);
 
 export const Router = ({
   basePath,
@@ -25,7 +27,9 @@ export const Router = ({
       plugins={plugins ?? []}
       routes={routes}
     >
-      {children}
+      <RouterPresenceContext.Provider value={true}>
+        {children}
+      </RouterPresenceContext.Provider>
     </RouterContainer>
   );
 };
