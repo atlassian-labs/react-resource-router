@@ -1,4 +1,4 @@
-import { render, act } from '@testing-library/react';
+import { render, renderHook, act } from '@testing-library/react';
 import * as historyHelper from 'history';
 import React from 'react';
 import { defaultRegistry } from 'react-sweet-state';
@@ -84,6 +84,29 @@ describe('useQueryParam()', () => {
         </MockComponent>
       </Router>
     );
+  });
+
+  it('should discard the previous query param after the router unmounts', () => {
+    const QueryParam = () => {
+      const [param] = useQueryParam('foo');
+
+      return <div>{param}</div>;
+    };
+
+    const { getByText, unmount } = render(
+      <Router history={history} routes={mockRoutes} plugins={[]}>
+        <QueryParam />
+      </Router>
+    );
+    expect(getByText('hello')).toBeTruthy();
+    act(() => history.push('/projects/123/board/456?foo=updated'));
+    expect(getByText('updated')).toBeTruthy();
+    unmount();
+
+    const { result } = renderHook(() => useQueryParam('foo'));
+    expect(result.current[0]).toBeUndefined();
+    act(() => result.current[1]('after-unmount'));
+    expect(historyPushSpy).toHaveBeenCalledTimes(1);
   });
 
   it('should return undefined for non-existent params and update the URL when set for the first time', async () => {

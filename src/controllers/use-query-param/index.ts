@@ -1,6 +1,7 @@
-import { useCallback } from 'react';
+import { useCallback, useContext } from 'react';
 import { createHook } from 'react-sweet-state';
 
+import { RouterPresenceContext } from '../router';
 import { RouterStore } from '../router-store';
 import {
   EntireRouterState,
@@ -11,10 +12,11 @@ import {
 const createQueryParamHook = createHook<
   EntireRouterState,
   AllRouterActions,
-  string,
-  { paramKey: string }
+  string | undefined,
+  { paramKey: string; hasRouter: boolean }
 >(RouterStore, {
-  selector: ({ query }, { paramKey }): string => query[paramKey],
+  selector: ({ query }, { paramKey, hasRouter }) =>
+    hasRouter ? query[paramKey] : undefined,
 });
 
 /**
@@ -26,13 +28,19 @@ export const useQueryParam = (
   string | undefined,
   (newValue: string | undefined, updateType?: HistoryUpdateType) => void,
 ] => {
-  const [paramVal, routerActions] = createQueryParamHook({ paramKey });
+  const hasRouter = useContext(RouterPresenceContext);
+  const [paramVal, routerActions] = createQueryParamHook({
+    paramKey,
+    hasRouter,
+  });
 
   const setQueryParam = useCallback(
     (newValue: string | undefined, updateType?: HistoryUpdateType) => {
-      routerActions.updateQueryParam({ [paramKey]: newValue }, updateType);
+      if (hasRouter) {
+        routerActions.updateQueryParam({ [paramKey]: newValue }, updateType);
+      }
     },
-    [paramKey, routerActions]
+    [hasRouter, paramKey, routerActions]
   );
 
   return [paramVal, setQueryParam];
