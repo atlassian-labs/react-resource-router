@@ -403,4 +403,49 @@ describe('<Link />', () => {
       expect(anchorElement).toHaveStyle('color: yellow');
     });
   });
+
+  it('should update href and navigation when the `to` route changes', async () => {
+    const user = userEvent.setup();
+    const first = { name: 'first', path: '/first', component: () => null };
+    const second = { name: 'second', path: '/second', component: () => null };
+    const renderLink = (to: LinkProps['to']) => (
+      // @ts-expect-error
+      <Router history={HistoryMock} routes={[]}>
+        <Link to={to}>my link</Link>
+      </Router>
+    );
+    const { rerender } = render(renderLink(first));
+
+    rerender(renderLink(second));
+    const link = screen.getByRole('link', { name: 'my link' });
+    expect(link).toHaveAttribute('href', '/second');
+    await user.click(link);
+    expect(HistoryMock.push).toHaveBeenCalledWith(
+      expect.objectContaining({ pathname: '/second' }),
+      undefined
+    );
+  });
+
+  it('should ignore a superseded async `to` route', async () => {
+    const first = { name: 'first', path: '/first', component: () => null };
+    const second = { name: 'second', path: '/second', component: () => null };
+    let resolveFirst: (route: typeof first) => void = () => {};
+    const slow = new Promise<typeof first>(r => (resolveFirst = r));
+    const fast = Promise.resolve(second);
+    const renderLink = (to: LinkProps['to']) => (
+      // @ts-expect-error
+      <Router history={HistoryMock} routes={[]}>
+        <Link to={to}>my link</Link>
+      </Router>
+    );
+    const { rerender } = render(renderLink(slow));
+
+    await act(async () => rerender(renderLink(fast)));
+    await act(async () => resolveFirst(first));
+
+    expect(screen.getByRole('link', { name: 'my link' })).toHaveAttribute(
+      'href',
+      '/second'
+    );
+  });
 });

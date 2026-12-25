@@ -49,13 +49,24 @@ const Link = forwardRef<HTMLButtonElement | HTMLAnchorElement, LinkProps>(
     const { schedule, cancel } = useTimeout(PREFETCH_DELAY);
 
     const validLinkType = getValidLinkType(linkType);
-    const [route, setRoute] = useState<Route | void>(() => {
-      if (to && typeof to !== 'string') {
-        if ('then' in to)
-          to.then(r => setRoute('default' in r ? r.default : r));
-        else return to;
+    const [asyncRoute, setAsyncRoute] = useState<Route | void>();
+    const isAsyncRoute = !!to && typeof to !== 'string' && 'then' in to;
+    const route =
+      to && typeof to !== 'string' && !('then' in to) ? to : undefined;
+    const currentRoute = isAsyncRoute ? asyncRoute : route;
+
+    useEffect(() => {
+      let isCurrent = true;
+      if (to && typeof to !== 'string' && 'then' in to) {
+        to.then(r => {
+          if (isCurrent) setAsyncRoute('default' in r ? r.default : r);
+        });
       }
-    });
+
+      return () => {
+        isCurrent = false;
+      };
+    }, [to]);
 
     const routeAttributes = {
       params,
@@ -66,9 +77,9 @@ const Link = forwardRef<HTMLButtonElement | HTMLAnchorElement, LinkProps>(
       href != null
         ? href
         : typeof to !== 'string'
-          ? (route &&
+          ? (currentRoute &&
               createPath(
-                generateLocationFromPath(route.path, routeAttributes)
+                generateLocationFromPath(currentRoute.path, routeAttributes)
               )) ||
             ''
           : to;
@@ -81,11 +92,11 @@ const Link = forwardRef<HTMLButtonElement | HTMLAnchorElement, LinkProps>(
 
     const triggerPrefetch = useCallback(() => {
       // ignore if async route not ready yet
-      if (typeof to !== 'string' && !route) return;
+      if (typeof to !== 'string' && !currentRoute) return;
 
       const context =
-        typeof to !== 'string' && route
-          ? createRouterContext(route, { params, query })
+        typeof to !== 'string' && currentRoute
+          ? createRouterContext(currentRoute, { params, query })
           : null;
       routerActions.prefetchRoute(linkDestination, context);
       // omit params & query as already in linkDestination
@@ -107,7 +118,7 @@ const Link = forwardRef<HTMLButtonElement | HTMLAnchorElement, LinkProps>(
         replace,
         routerActions,
         href: linkDestination,
-        to: route && [route, { params, query }],
+        to: currentRoute && [currentRoute, { params, query }],
         state,
       });
 
